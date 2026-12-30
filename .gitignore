@@ -1,0 +1,7 @@
+.gradle/
+build/
+run/
+native/target/
+src/*/resources/natives/*.so
+*.iml
+.idea/
