@@ -1,0 +1,5 @@
+# The target machine is a Kaby Lake i5-7200U (Skylake ISA, AVX2+FMA).
+# The build must target this fixed CPU baseline: GitHub runners use newer server
+# CPUs and a host-native binary would trap with SIGILL on the i5-7200U.
+[build]
+rustflags = ["-C", "target-cpu=skylake"]

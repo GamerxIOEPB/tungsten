@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: "-C target-cpu=skylake"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test native core
+        working-directory: native
+        run: cargo test --locked
+
+      - name: Build native core
+        working-directory: native
+        run: cargo build --release --locked
+
+      - name: Verify native exports
+        run: |
+          for symbol in \
+            tungsten_health_check \
+            tungsten_pin_current_thread \
+            tungsten_cull_frustum_batch_avx2 \
+            tungsten_aabb_sweep_batch \
+            tungsten_pack_vertices_16b \
+            tungsten_pack_particles \
+            tungsten_abi_version \
+            tungsten_current_cpu; do
+            nm -D --defined-only native/target/release/libcore.so | grep -q " ${symbol}$"
+          done
+
+      - name: Bundle native library
+        run: |
+          mkdir -p src/main/resources/natives
+          cp native/target/release/libcore.so src/main/resources/natives/libcore.so
+
+      - name: Build mod JAR
+        run: ./gradlew build --no-daemon --console=plain
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: tungsten-jar
+          path: |
+            build/libs/tungsten-*.jar
+            !build/libs/tungsten-*-sources.jar
+          if-no-files-found: error

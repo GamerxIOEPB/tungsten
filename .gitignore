@@ -1,6 +1,7 @@
 .gradle/
 build/
 run/
+logs/
 native/target/
 src/*/resources/natives/*.so
 *.iml

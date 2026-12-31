@@ -1,0 +1,21 @@
+[package]
+name = "tungsten_core"
+version = "1.0.0"
+edition = "2021"
+publish = false
+description = "Hardware-locked native acceleration library for the Tungsten Minecraft 26.3 mod"
+license = "CC0-1.0"
+
+[lib]
+name = "core"
+crate-type = ["cdylib"]
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
